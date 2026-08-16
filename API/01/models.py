@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine, Column, String, Integer, Boolean, Float, ForeignKey
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy_utils.types import ChoiceType
 
 
@@ -47,6 +47,7 @@ class Pedido(Base):
     status = Column ("status", String) # pendente, cancelado, finalizado
     usuario = Column ("usuario", ForeignKey("usuarios.id")) # chave estrangeira para o id do usuario
     preco = Column ("preco", Float)
+    itens = relationship("ItemPedido", cascade="all, delete")  # Relacionamento com a tabela ItemPedido
    
     # itens
 
@@ -55,9 +56,12 @@ class Pedido(Base):
         self.usuario = usuario
         self.status = status
         self.preco = preco
+
+    # Calcular o preço total do pedido com base nos itens
+    def calcular_preco(self):
+       self.preco = sum(item.preco_unitario * item.quantidade for item in self.itens)
     
     # Itens Pedidos
-
     class ItemPedido(Base):
         __tablename__ = 'itens_pedido'
 
